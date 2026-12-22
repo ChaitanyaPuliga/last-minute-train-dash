@@ -282,7 +282,7 @@ export function StationScreen({ difficulty = 'normal', onBoard, onMissed }: Stat
 
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [])
+  }, [settings.moveSpeed, settings.obstacleSpeed])
 
   // Keyboard → same intents as touch controls.
   useEffect(() => {
