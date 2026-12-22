@@ -11,6 +11,9 @@ export interface RunConfig {
   passengers: number
   hints: boolean
   seed: number
+  contrast: 'normal' | 'high'
+  textSize: 'normal' | 'large'
+  language: 'en' | 'hi'
 }
 
 export const DIFFICULTIES: Difficulty[] = ['easy', 'normal', 'hard', 'legend']
@@ -27,6 +30,9 @@ export function defaultConfig(): RunConfig {
     passengers: 1,
     hints: true,
     seed: Math.floor(Math.random() * 1_000_000_000),
+    contrast: 'normal',
+    textSize: 'normal',
+    language: 'en',
   }
 }
 

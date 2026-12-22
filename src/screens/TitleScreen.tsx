@@ -1,5 +1,6 @@
 import { playSfx } from '../game/audio'
 import { DIFFICULTIES, MODES, STATION_LEVELS, type RunConfig } from '../game/config'
+import { t } from '../game/i18n'
 
 interface TitleScreenProps {
   config: RunConfig
@@ -89,6 +90,27 @@ export function TitleScreen({ config, onConfigChange, onStart, debug }: TitleScr
               />
               Hints
             </label>
+            <label>
+              Contrast
+              <select value={config.contrast} onChange={(event) => update({ contrast: event.target.value as RunConfig['contrast'] })}>
+                <option value="normal">Normal</option>
+                <option value="high">High</option>
+              </select>
+            </label>
+            <label>
+              Text size
+              <select value={config.textSize} onChange={(event) => update({ textSize: event.target.value as RunConfig['textSize'] })}>
+                <option value="normal">Normal</option>
+                <option value="large">Large</option>
+              </select>
+            </label>
+            <label>
+              Language
+              <select value={config.language} onChange={(event) => update({ language: event.target.value as RunConfig['language'] })}>
+                <option value="en">English</option>
+                <option value="hi">Hindi</option>
+              </select>
+            </label>
           </section>
 
           <div className="title-actions">
@@ -100,7 +122,7 @@ export function TitleScreen({ config, onConfigChange, onStart, debug }: TitleScr
                 onStart(config)
               }}
             >
-              Start the dash
+              {t(config.language, 'start')}
             </button>
             <span className="title-actions__note">
               No sign-up · 3 minutes · Sound on for full chaos

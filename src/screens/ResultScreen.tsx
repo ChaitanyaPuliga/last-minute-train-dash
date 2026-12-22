@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { playSfx } from '../game/audio'
 import { BASE_FARE, selectedSeat, type BookingFailure, type BookingState } from '../game/booking'
 import { computeFinalScore } from '../game/scoring'
@@ -79,6 +79,10 @@ export function ResultScreen({
   onNextRound,
 }: ResultScreenProps) {
   const seat = selectedSeat(booking)
+
+  useEffect(() => {
+    if (achievements.length > 0) playSfx('achievement')
+  }, [achievements.length])
 
   if (outcome === null) {
     const failure = booking.failure ?? 'waitlist'

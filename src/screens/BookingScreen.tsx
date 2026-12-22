@@ -340,7 +340,7 @@ export function BookingScreen({ config = defaultConfig(), onComplete, onFail }: 
                     type="button"
                     className="button button--ghost-dim"
                     onClick={() => {
-                      playSfx('click')
+                      playSfx('hint')
                       dispatch({ type: 'USE_HINT' })
                     }}
                   >
@@ -407,7 +407,7 @@ export function BookingScreen({ config = defaultConfig(), onComplete, onFail }: 
                     type="button"
                     className="button button--ghost-dim"
                     onClick={() => {
-                      playSfx('click')
+                      playSfx('hint')
                       dispatch({ type: 'USE_HINT' })
                     }}
                   >

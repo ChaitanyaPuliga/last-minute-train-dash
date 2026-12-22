@@ -1,4 +1,4 @@
-type SfxName = 'click' | 'tick' | 'buzz' | 'chime' | 'coin' | 'win' | 'fail' | 'whoosh'
+type SfxName = 'click' | 'tick' | 'buzz' | 'chime' | 'coin' | 'win' | 'fail' | 'whoosh' | 'hint' | 'achievement'
 
 let context: AudioContext | null = null
 let muted = false
@@ -62,6 +62,15 @@ export function playSfx(name: SfxName): void {
       case 'coin':
         tone(ctx, 880, now, 0.08, 'triangle', 0.045)
         tone(ctx, 1320, now + 0.07, 0.16, 'triangle', 0.04)
+        break
+      case 'hint':
+        tone(ctx, 420, now, 0.09, 'triangle', 0.035, 620)
+        tone(ctx, 620, now + 0.08, 0.12, 'triangle', 0.03)
+        break
+      case 'achievement':
+        ;[659, 784, 988].forEach((frequency, index) => {
+          tone(ctx, frequency, now + index * 0.1, 0.32, 'triangle', 0.055)
+        })
         break
       case 'whoosh':
         tone(ctx, 240, now, 0.32, 'sawtooth', 0.025, 90)

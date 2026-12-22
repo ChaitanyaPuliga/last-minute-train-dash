@@ -289,7 +289,11 @@ export default function App() {
   }
 
   return (
-    <div className="app" data-phase={phase}>
+    <div
+      className={`app ${config.contrast === 'high' ? 'is-high-contrast' : ''} ${config.textSize === 'large' ? 'is-large-text' : ''}`}
+      data-phase={phase}
+      lang={config.language === 'hi' ? 'hi' : 'en'}
+    >
       <button
         type="button"
         className={`mute-button ${muted ? 'is-muted' : ''}`}
