@@ -4,6 +4,7 @@ import {
   STAIR_ZONES,
   TRAIN_X,
   COACH_STEP,
+  OBSTACLES,
   obstacleAt,
   trainAt,
   type Platform,
@@ -81,7 +82,7 @@ function drawBackground(ctx: CanvasRenderingContext2D): void {
   ctx.fillText('JUNCTION', 22, 24)
   ctx.fillStyle = '#f4c95d'
   ctx.font = `600 10px ${FONT_MONO}`
-  ctx.fillText('LMD · 3 PLATFORMS', 106, 25)
+  ctx.fillText('LMD · 5 PLATFORMS', 106, 25)
   ctx.textAlign = 'right'
   ctx.fillStyle = 'rgba(244, 232, 210, 0.5)'
   ctx.fillText('INDIAN RAILWAYS (PARODY)', STATION_WIDTH - 22, 25)
@@ -141,7 +142,7 @@ function drawPlatformBed(ctx: CanvasRenderingContext2D, floorY: number): void {
 }
 
 function drawStairs(ctx: CanvasRenderingContext2D, active: boolean): void {
-  const top = PLATFORM_FLOOR[3]
+  const top = PLATFORM_FLOOR[5]
   const bottom = PLATFORM_FLOOR[1]
 
   for (const [from, to] of STAIR_ZONES) {
@@ -351,27 +352,14 @@ function drawPlatformBoard(
 
 function drawObstacles(ctx: CanvasRenderingContext2D, platform: Platform): void {
   const floorY = PLATFORM_FLOOR[platform]
-  const zones =
-    platform === 1
-      ? [
-          { from: 240, to: 292 },
-          { from: 640, to: 712 },
-        ]
-      : platform === 2
-        ? [
-            { from: 520, to: 584 },
-            { from: 760, to: 812 },
-          ]
-        : [{ from: 430, to: 492 }]
+  const zones = OBSTACLES.filter((obstacle) => obstacle.platform === platform)
 
   for (const zone of zones) {
     const center = (zone.from + zone.to) / 2
     ctx.save()
-    // Warning marks on the floor.
     ctx.fillStyle = 'rgba(244, 201, 93, 0.22)'
     ctx.fillRect(zone.from, floorY + 1, zone.to - zone.from, 3)
 
-    // Suitcase.
     ctx.fillStyle = '#5a3c2d'
     roundedRect(ctx, center - 22, floorY - 25, 22, 25, 3)
     ctx.fill()
@@ -386,7 +374,6 @@ function drawObstacles(ctx: CanvasRenderingContext2D, platform: Platform): void 
     ctx.arc(center - 4, floorY - 1, 2.2, 0, Math.PI * 2)
     ctx.fill()
 
-    // A fellow passenger who is definitely not moving.
     for (const [offset, height, color] of [
       [6, 44, '#7b96a8'],
       [20, 38, '#c26748'],
@@ -403,6 +390,12 @@ function drawObstacles(ctx: CanvasRenderingContext2D, platform: Platform): void 
       ctx.fillStyle = '#182431'
       ctx.fillRect(px - 5, floorY - height + 1, 10, 3)
     }
+
+    ctx.fillStyle = 'rgba(244, 232, 210, 0.85)'
+    ctx.font = `700 9px ${FONT_MONO}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(zone.label, center, floorY - 42)
     ctx.restore()
   }
 }
@@ -528,12 +521,12 @@ export function renderStation(
   drawBackground(ctx)
 
   // Platform beds and trains.
-  for (const platform of [3, 2, 1] as Platform[]) {
+  for (const platform of [5, 4, 3, 2, 1] as Platform[]) {
     drawPlatformBed(ctx, PLATFORM_FLOOR[platform])
   }
 
   // Trains sit over their platforms, but under the stair towers.
-  for (const platform of [3, 2, 1] as Platform[]) {
+  for (const platform of [5, 4, 3, 2, 1] as Platform[]) {
     for (const train of run.trains) {
       if (train.platform === platform) drawTrain(ctx, run, train)
     }
@@ -541,7 +534,7 @@ export function renderStation(
 
   drawStairs(ctx, STAIR_ZONES.some(([from, to]) => run.player.x >= from && run.player.x <= to))
 
-  for (const platform of [3, 2, 1] as Platform[]) {
+  for (const platform of [5, 4, 3, 2, 1] as Platform[]) {
     drawPlatformBoard(
       ctx,
       platform,

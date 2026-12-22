@@ -7,6 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { playSfx } from '../game/audio'
+import { difficultySettings, type Difficulty } from '../game/config'
 import {
   STATION_HEIGHT,
   STATION_WIDTH,
@@ -34,6 +35,7 @@ import {
 } from '../game/station'
 
 interface StationScreenProps {
+  difficulty?: Difficulty
   onBoard: (outcome: BoardingOutcome, elapsedSeconds: number) => void
   onMissed: (elapsedSeconds: number) => void
 }
@@ -89,7 +91,7 @@ function nearestDoor(run: StationRun): NearestDoor | null {
 }
 
 function buildBoards(run: StationRun): BoardSummary[] {
-  return ([1, 2, 3] as Platform[]).map((platform) => {
+  return ([1, 2, 3, 4, 5] as Platform[]).map((platform) => {
     const train = run.trains.find((candidate) => candidate.platform === platform)
     return {
       platform,
@@ -129,9 +131,10 @@ function formatClock(seconds: number): string {
   return `00:${String(safe).padStart(2, '0')}`
 }
 
-export function StationScreen({ onBoard, onMissed }: StationScreenProps) {
+export function StationScreen({ difficulty = 'normal', onBoard, onMissed }: StationScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [initialRun] = useState<StationRun>(() => createStationRun())
+  const settings = difficultySettings(difficulty)
+  const [initialRun] = useState<StationRun>(() => createStationRun({ duration: settings.stationDuration }))
   const runRef = useRef<StationRun>(initialRun)
   const keysRef = useRef({ left: false, right: false })
   const pausedRef = useRef(false)
@@ -250,7 +253,7 @@ export function StationScreen({ onBoard, onMissed }: StationScreenProps) {
           playSfx('chime')
         }
 
-        run = movePlayer(run, dt, direction)
+        run = movePlayer(run, dt, direction, settings.moveSpeed, settings.obstacleSpeed)
         runRef.current = run
 
         if (isDeparted(run)) {
@@ -279,7 +282,7 @@ export function StationScreen({ onBoard, onMissed }: StationScreenProps) {
 
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [])
+  }, [settings.moveSpeed, settings.obstacleSpeed])
 
   // Keyboard → same intents as touch controls.
   useEffect(() => {

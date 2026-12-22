@@ -1,4 +1,4 @@
-export type Platform = 1 | 2 | 3
+export type Platform = 1 | 2 | 3 | 4 | 5
 export type CoachLabel = 'ENG' | 'B1' | 'S1' | 'S4' | 'S5'
 export type AnnouncementKind = 'real' | 'noise' | 'confirm'
 
@@ -57,7 +57,7 @@ export interface BoardingOutcome {
   destination?: string
 }
 
-export const PLATFORM_FLOOR: Record<Platform, number> = { 1: 456, 2: 306, 3: 158 }
+export const PLATFORM_FLOOR: Record<Platform, number> = { 1: 500, 2: 400, 3: 300, 4: 200, 5: 100 }
 export const TRAIN_X = 212
 export const COACH_WIDTH = 128
 export const COACH_GAP = 6
@@ -96,8 +96,8 @@ export const ANNOUNCEMENTS: Announcement[] = [
     id: 'swap',
     at: 9,
     kind: 'real',
-    text: 'Attention: 12728 Godavari Exp rescheduled from PF 3 to PF 1.',
-    assignments: { 'godavari-12728': 1, 'golconda-17228': 3 },
+    text: 'Attention: 12728 Godavari Exp rescheduled from PF 5 to PF 1.',
+    assignments: { 'godavari-12728': 1, 'golconda-17228': 5 },
   },
   {
     id: 'noise',
@@ -119,7 +119,7 @@ export const ANNOUNCEMENTS: Announcement[] = [
   },
 ]
 
-export function createStationRun(): StationRun {
+export function createStationRun(options: { duration?: number } = {}): StationRun {
   return {
     ticket: TICKET,
     trains: [
@@ -130,7 +130,7 @@ export function createStationRun(): StationRun {
         destination: 'VISAKHAPATNAM',
         nameBoard: true,
         rake: ['S5', 'S4', 'S1', 'B1', 'ENG'],
-        platform: 3,
+        platform: 5,
       },
       {
         id: 'godavari-12727',
@@ -150,11 +150,29 @@ export function createStationRun(): StationRun {
         rake: ['S5', 'S4', 'S1', 'B1', 'ENG'],
         platform: 1,
       },
+      {
+        id: 'gautami-12782',
+        number: '12782',
+        name: 'GAUTAMI EXP',
+        destination: 'KAKINADA',
+        nameBoard: true,
+        rake: ['ENG', 'B1', 'S1', 'S4', 'S5'],
+        platform: 4,
+      },
+      {
+        id: 'konark-11020',
+        number: '11020',
+        name: 'KONARK EXP',
+        destination: 'MUMBAI',
+        nameBoard: false,
+        rake: ['S4', 'S5', 'S1', 'B1', 'ENG'],
+        platform: 3,
+      },
     ],
     announcements: ANNOUNCEMENTS,
     triggered: [],
     elapsed: 0,
-    duration: STATION_DURATION,
+    duration: options.duration ?? STATION_DURATION,
     player: { x: 96, platform: 1 },
   }
 }
@@ -209,7 +227,7 @@ export function isInStairZone(x: number): boolean {
 export function changePlatform(state: StationRun, direction: 'up' | 'down'): StationRun | null {
   if (!isInStairZone(state.player.x)) return null
   const nextPlatform = state.player.platform + (direction === 'up' ? 1 : -1)
-  if (nextPlatform < 1 || nextPlatform > 3) return null
+  if (nextPlatform < 1 || nextPlatform > 5) return null
   return {
     ...state,
     player: { ...state.player, platform: nextPlatform as Platform },
@@ -222,7 +240,13 @@ export function obstacleAt(platform: Platform, x: number): Obstacle | undefined 
   )
 }
 
-export function movePlayer(state: StationRun, dt: number, direction: -1 | 0 | 1): StationRun {
+export function movePlayer(
+  state: StationRun,
+  dt: number,
+  direction: -1 | 0 | 1,
+  moveSpeed = 290,
+  obstacleSpeed = 158,
+): StationRun {
   if (direction === 0 || dt <= 0) return state
   let x = state.player.x
   let remaining = dt
@@ -230,7 +254,7 @@ export function movePlayer(state: StationRun, dt: number, direction: -1 | 0 | 1)
   // not only when the frame happens to start inside the obstacle.
   while (remaining > 0) {
     const slice = Math.min(remaining, 0.016)
-    const speed = obstacleAt(state.player.platform, x) ? 158 : 290
+    const speed = obstacleAt(state.player.platform, x) ? obstacleSpeed : moveSpeed
     x = Math.min(952, Math.max(48, x + direction * speed * slice))
     remaining -= slice
     if (x === 48 || x === 952) break

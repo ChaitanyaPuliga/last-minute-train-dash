@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import { setAudioMuted } from './game/audio'
 import { createBookingState, type BookingState } from './game/booking'
+import { defaultConfig, dailySeed, type RunConfig } from './game/config'
+import { computeFinalScore } from './game/scoring'
+import { evaluateAchievements, type RunSummary } from './game/achievements'
+import { writeLeaderboardEntry, type LeaderboardEntry } from './game/leaderboard'
 import type { BoardingOutcome } from './game/station'
 import { BookingScreen } from './screens/BookingScreen'
 import { PassScreen } from './screens/PassScreen'
@@ -132,6 +136,22 @@ function readMuted(): boolean {
   }
 }
 
+function readRunConfig(): RunConfig {
+  const base = defaultConfig()
+  try {
+    const raw = window.localStorage.getItem('lmd-config')
+    if (!raw) return base
+    const parsed = JSON.parse(raw) as Partial<RunConfig>
+    return {
+      ...base,
+      ...parsed,
+      seed: parsed.mode === 'daily' ? dailySeed() : (parsed.seed ?? base.seed),
+    }
+  } catch {
+    return base
+  }
+}
+
 export default function App() {
   const [boot] = useState<BootState>(readBoot)
   const [phase, setPhase] = useState<Phase>(boot.phase)
@@ -139,6 +159,22 @@ export default function App() {
   const [outcome, setOutcome] = useState<BoardingOutcome | null>(boot.outcome)
   const [stationSeconds, setStationSeconds] = useState(boot.stationSeconds)
   const [muted, setMuted] = useState(readMuted)
+  const [config, setConfig] = useState<RunConfig>(() => readRunConfig())
+  const [lastSummary, setLastSummary] = useState<RunSummary | null>(null)
+  const [unlockedAchievements, setUnlockedAchievements] = useState<string[]>(() => {
+    try {
+      return JSON.parse(window.localStorage.getItem('lmd-achievements') || '[]')
+    } catch {
+      return []
+    }
+  })
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>(() => {
+    try {
+      return JSON.parse(window.localStorage.getItem('lmd-leaderboard') || '[]')
+    } catch {
+      return []
+    }
+  })
 
   useEffect(() => {
     setAudioMuted(muted)
@@ -153,14 +189,70 @@ export default function App() {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
   }, [phase])
 
-  const resetRun = () => {
+  const resetRun = (nextConfig = config) => {
     setOutcome(null)
     setStationSeconds(0)
-    setBooking(createBookingState())
+    const seed = nextConfig.mode === 'daily' ? dailySeed() : nextConfig.seed
+    setBooking(
+      createBookingState({
+        difficulty: nextConfig.difficulty,
+        passengers: nextConfig.passengers,
+        seed,
+      }),
+    )
   }
 
-  const startGame = () => {
-    resetRun()
+  const finalizeRun = (bookingState: BookingState, outcomeValue: BoardingOutcome, seconds: number) => {
+    const score = computeFinalScore(bookingState, outcomeValue, seconds)
+    const summary: RunSummary = {
+      bookingScore: score.booking,
+      boardingPoints: score.boarding,
+      timePoints: score.time,
+      total: score.total,
+      rank: score.rank,
+      mode: config.mode,
+      difficulty: config.difficulty,
+      stationSeconds: seconds,
+      captchaWrong: bookingState.captcha.wrong,
+      otpAttempts: bookingState.otp.attempts,
+      hintsUsed: bookingState.hintsUsed,
+      trapsHit: bookingState.revealedTraps.length,
+      outcomeKind: outcomeValue.kind,
+      passengers: bookingState.passengers,
+    }
+    const unlocked = new Set(unlockedAchievements)
+    const newlyUnlocked = evaluateAchievements(summary, unlocked)
+    const nextUnlocked = [...unlockedAchievements, ...newlyUnlocked]
+    setUnlockedAchievements(nextUnlocked)
+    try {
+      window.localStorage.setItem('lmd-achievements', JSON.stringify(nextUnlocked))
+    } catch {
+      // Ignore storage failures.
+    }
+    const entry = writeLeaderboardEntry({
+      total: score.total,
+      rank: score.rank,
+      mode: config.mode,
+      difficulty: config.difficulty,
+      stationSeconds: seconds,
+      date: new Date().toISOString(),
+    })
+    setLeaderboard(entry)
+    setLastSummary(summary)
+  }
+
+  const startGame = (nextConfig?: RunConfig) => {
+    if (nextConfig) {
+      setConfig(nextConfig)
+      try {
+        window.localStorage.setItem('lmd-config', JSON.stringify(nextConfig))
+      } catch {
+        // Ignore storage failures.
+      }
+      resetRun(nextConfig)
+    } else {
+      resetRun()
+    }
     setPhase('booking')
   }
 
@@ -197,7 +289,11 @@ export default function App() {
   }
 
   return (
-    <div className="app" data-phase={phase}>
+    <div
+      className={`app ${config.contrast === 'high' ? 'is-high-contrast' : ''} ${config.textSize === 'large' ? 'is-large-text' : ''}`}
+      data-phase={phase}
+      lang={config.language === 'hi' ? 'hi' : 'en'}
+    >
       <button
         type="button"
         className={`mute-button ${muted ? 'is-muted' : ''}`}
@@ -243,6 +339,15 @@ export default function App() {
 
       {phase === 'title' && (
         <TitleScreen
+          config={config}
+          onConfigChange={(next) => {
+            setConfig(next)
+            try {
+              window.localStorage.setItem('lmd-config', JSON.stringify(next))
+            } catch {
+              // Ignore storage failures.
+            }
+          }}
           onStart={startGame}
           debug={
             boot.debug
@@ -261,6 +366,7 @@ export default function App() {
 
       {phase === 'booking' && (
         <BookingScreen
+          config={config}
           onComplete={(state) => {
             setBooking(state)
             setPhase('pass')
@@ -279,19 +385,23 @@ export default function App() {
 
       {phase === 'station' && (
         <StationScreen
+          difficulty={config.difficulty}
           onBoard={(result, elapsed) => {
+            if (booking) finalizeRun(booking, result, elapsed)
             setOutcome(result)
             setStationSeconds(elapsed)
             setPhase('result')
           }}
           onMissed={(elapsed) => {
-            setOutcome({
+            const missed: BoardingOutcome = {
               kind: 'fail',
               title: 'Missed departure',
               message:
                 'The 23:59 departure of 12728 from PF 1 rolled out while you were still on the junction.',
               points: 0,
-            })
+            }
+            if (booking) finalizeRun(booking, missed, elapsed)
+            setOutcome(missed)
             setStationSeconds(elapsed)
             setPhase('result')
           }}
@@ -303,8 +413,32 @@ export default function App() {
           booking={booking}
           outcome={outcome}
           stationSeconds={stationSeconds}
+          summary={lastSummary}
+          achievements={unlockedAchievements}
+          leaderboard={leaderboard}
           onRetry={retryFromBookingFailure}
           onHome={goHome}
+          onNextRound={
+            config.mode === 'endless'
+              ? () => {
+                  const nextDifficulty: RunConfig['difficulty'] =
+                    config.difficulty === 'easy'
+                      ? 'normal'
+                      : config.difficulty === 'normal'
+                        ? 'hard'
+                        : 'legend'
+                  const nextConfig = { ...config, difficulty: nextDifficulty, seed: Math.floor(Math.random() * 1_000_000_000) }
+                  setConfig(nextConfig)
+                  try {
+                    window.localStorage.setItem('lmd-config', JSON.stringify(nextConfig))
+                  } catch {
+                    // Ignore storage failures.
+                  }
+                  resetRun(nextConfig)
+                  setPhase('booking')
+                }
+              : undefined
+          }
         />
       )}
     </div>

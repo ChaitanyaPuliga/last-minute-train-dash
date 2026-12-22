@@ -15,8 +15,10 @@ import {
   type CoachCode,
 } from '../game/booking'
 import { playSfx } from '../game/audio'
+import { defaultConfig, dailySeed, type RunConfig } from '../game/config'
 
 interface BookingScreenProps {
+  config?: RunConfig
   onComplete: (state: BookingState) => void
   onFail: (state: BookingState) => void
 }
@@ -39,8 +41,14 @@ function formatMoney(value: number): string {
   return `₹${value.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
-export function BookingScreen({ onComplete, onFail }: BookingScreenProps) {
-  const [state, dispatch] = useReducer(bookingReducer, undefined, () => createBookingState())
+export function BookingScreen({ config = defaultConfig(), onComplete, onFail }: BookingScreenProps) {
+  const [state, dispatch] = useReducer(bookingReducer, undefined, () =>
+    createBookingState({
+      difficulty: config.difficulty,
+      passengers: config.passengers,
+      seed: config.mode === 'daily' ? dailySeed() : config.seed,
+    }),
+  )
   const [noDodged, setNoDodged] = useState(false)
   const [audioMessage, setAudioMessage] = useState<string | null>(null)
   const notifiedRef = useRef(false)
@@ -115,7 +123,13 @@ export function BookingScreen({ onComplete, onFail }: BookingScreenProps) {
   const sessionLeft = Math.max(0, 100 - (state.idle / IDLE_EXPIRE) * 100)
   const activeCoach = state.selectedCoach
   const visibleSeats = state.seats.filter((candidate) => candidate.coach === activeCoach)
-  const totalFare = BASE_FARE + (state.extrasChecked ? INSURANCE_FARE : 0)
+  const totalFare =
+    BASE_FARE +
+    (state.extrasChecked ? INSURANCE_FARE : 0) +
+    (state.mealChecked ? 120 : 0) +
+    (state.blanketChecked ? 80 : 0) +
+    (state.convenienceFee ? 40 : 0) +
+    (state.donationChecked ? 10 : 0)
   const paymentProgress = Math.min(
     99,
     Math.floor((state.payElapsed / (BANK_FREEZE_SECONDS + state.payFreeze)) * 100),
@@ -321,6 +335,18 @@ export function BookingScreen({ onComplete, onFail }: BookingScreenProps) {
                     <span>NO BERTH SELECTED</span>
                   )}
                 </div>
+                {config.hints && (
+                  <button
+                    type="button"
+                    className="button button--ghost-dim"
+                    onClick={() => {
+                      playSfx('hint')
+                      dispatch({ type: 'USE_HINT' })
+                    }}
+                  >
+                    Hint
+                  </button>
+                )}
                 <button
                   type="button"
                   className="button button--portal"
@@ -376,6 +402,18 @@ export function BookingScreen({ onComplete, onFail }: BookingScreenProps) {
                 </button>
               </div>
               <div className="captcha-actions">
+                {config.hints && (
+                  <button
+                    type="button"
+                    className="button button--ghost-dim"
+                    onClick={() => {
+                      playSfx('hint')
+                      dispatch({ type: 'USE_HINT' })
+                    }}
+                  >
+                    Hint
+                  </button>
+                )}
                 <button
                   type="button"
                   className="button button--ghost-dim"
@@ -430,25 +468,67 @@ export function BookingScreen({ onComplete, onFail }: BookingScreenProps) {
                   <span>₹0.00</span>
                 </div>
                 <label className={`extras-card ${state.extrasChecked ? 'is-checked' : ''}`}>
-                  <input
-                    type="checkbox"
-                    checked={state.extrasChecked}
-                    onChange={() => {
-                      playSfx('click')
-                      dispatch({ type: 'TOGGLE_EXTRAS' })
-                    }}
-                  />
-                  <span className="extras-card__box" aria-hidden="true">
-                    {state.extrasChecked ? '✓' : ''}
-                  </span>
-                  <span>
-                    <strong>Travel insurance</strong>
-                    <small>
-                      Covers delays, cancellations and almost nothing else. {formatMoney(INSURANCE_FARE)}.
-                    </small>
-                  </span>
+                  <input type="checkbox" checked={state.extrasChecked} onChange={() => { playSfx('click'); dispatch({ type: 'TOGGLE_EXTRAS' }) }} />
+                  <span className="extras-card__box" aria-hidden="true">{state.extrasChecked ? '✓' : ''}</span>
+                  <span><strong>Travel insurance</strong><small>Covers delays, cancellations and almost nothing else. {formatMoney(INSURANCE_FARE)}.</small></span>
                   <b>{formatMoney(INSURANCE_FARE)}</b>
                 </label>
+                <label className={`extras-card ${state.mealChecked ? 'is-checked' : ''}`}>
+                  <input type="checkbox" checked={state.mealChecked} onChange={() => { playSfx('click'); dispatch({ type: 'TOGGLE_MEAL' }) }} />
+                  <span className="extras-card__box" aria-hidden="true">{state.mealChecked ? '✓' : ''}</span>
+                  <span><strong>Rail meal combo</strong><small>Veg thali, water and regret. ₹120.00.</small></span>
+                  <b>{formatMoney(120)}</b>
+                </label>
+                <label className={`extras-card ${state.blanketChecked ? 'is-checked' : ''}`}>
+                  <input type="checkbox" checked={state.blanketChecked} onChange={() => { playSfx('click'); dispatch({ type: 'TOGGLE_BLANKET' }) }} />
+                  <span className="extras-card__box" aria-hidden="true">{state.blanketChecked ? '✓' : ''}</span>
+                  <span><strong>Blanket &amp; pillow</strong><small>For a journey that feels like camping. ₹80.00.</small></span>
+                  <b>{formatMoney(80)}</b>
+                </label>
+                <label className={`extras-card ${state.berthPreferenceChecked ? 'is-checked' : ''}`}>
+                  <input type="checkbox" checked={state.berthPreferenceChecked} onChange={() => { playSfx('click'); dispatch({ type: 'TOGGLE_BERTH_PREF' }) }} />
+                  <span className="extras-card__box" aria-hidden="true">{state.berthPreferenceChecked ? '✓' : ''}</span>
+                  <span><strong>Lower berth preference</strong><small>May or may not be honoured. ₹0.00.</small></span>
+                  <b>{formatMoney(0)}</b>
+                </label>
+                <label className={`extras-card ${state.convenienceFee ? 'is-checked' : ''}`}>
+                  <input type="checkbox" checked={state.convenienceFee} onChange={() => { playSfx('click'); dispatch({ type: 'TOGGLE_CONVENIENCE' }) }} />
+                  <span className="extras-card__box" aria-hidden="true">{state.convenienceFee ? '✓' : ''}</span>
+                  <span><strong>Convenience fee</strong><small>For the convenience of paying us. ₹40.00.</small></span>
+                  <b>{formatMoney(40)}</b>
+                </label>
+                <label className={`extras-card ${state.donationChecked ? 'is-checked' : ''}`}>
+                  <input type="checkbox" checked={state.donationChecked} onChange={() => { playSfx('click'); dispatch({ type: 'TOGGLE_DONATION' }) }} />
+                  <span className="extras-card__box" aria-hidden="true">{state.donationChecked ? '✓' : ''}</span>
+                  <span><strong>Donate to railway fund</strong><small>Optional. Emotionally. ₹10.00.</small></span>
+                  <b>{formatMoney(10)}</b>
+                </label>
+
+                {state.passengers > 1 && (
+                  <label className={`extras-card ${state.idVerified ? 'is-checked' : ''}`}>
+                    <input type="checkbox" checked={state.idVerified} onChange={() => { playSfx('click'); dispatch({ type: 'TOGGLE_ID_VERIFIED' }) }} />
+                    <span className="extras-card__box" aria-hidden="true">{state.idVerified ? '✓' : ''}</span>
+                    <span><strong>Passenger ID proof verified</strong><small>{state.passengers} passengers. Required before payment.</small></span>
+                    <b>REQUIRED</b>
+                  </label>
+                )}
+
+                <div className="payment-method" role="radiogroup" aria-label="Payment method">
+                  <span>Payment method</span>
+                  {(['upi', 'card', 'netbanking'] as const).map((method) => (
+                    <button
+                      key={method}
+                      type="button"
+                      className={`button button--ghost-dim ${state.paymentMethod === method ? 'is-selected' : ''}`}
+                      onClick={() => {
+                        playSfx('click')
+                        dispatch({ type: 'SET_PAYMENT_METHOD', method })
+                      }}
+                    >
+                      {method.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <aside className="fare-summary" aria-label="Payment summary">
@@ -459,6 +539,17 @@ export function BookingScreen({ onComplete, onFail }: BookingScreenProps) {
                 <div className="fare-summary__row">
                   <span>Insurance</span>
                   <span>{formatMoney(state.extrasChecked ? INSURANCE_FARE : 0)}</span>
+                </div>
+                <div className="fare-summary__row">
+                  <span>Other extras</span>
+                  <span>
+                    {formatMoney(
+                      (state.mealChecked ? 120 : 0) +
+                        (state.blanketChecked ? 80 : 0) +
+                        (state.convenienceFee ? 40 : 0) +
+                        (state.donationChecked ? 10 : 0),
+                    )}
+                  </span>
                 </div>
                 <div className="fare-summary__total">
                   <span>You pay</span>
