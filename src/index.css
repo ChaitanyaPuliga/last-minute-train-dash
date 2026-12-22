@@ -4111,7 +4111,8 @@ kbd {
   min-height: 48px;
   border-radius: 4px;
   border: 1px solid rgba(244, 232, 210, 0.28);
-  background-color: rgba(7, 17, 28, 0.72);
+  background-color: #07111c;
+  color-scheme: dark;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' fill='none' stroke='%23f4e8d2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
@@ -4125,7 +4126,7 @@ kbd {
 }
 
 .run-setup select option {
-  background: #0e2034;
+  background: #07111c;
   color: #f4e8d2;
   font: 600 13px/1.2 'IBM Plex Mono', ui-monospace, monospace;
 }
