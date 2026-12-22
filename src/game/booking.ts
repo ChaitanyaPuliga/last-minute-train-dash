@@ -1,4 +1,4 @@
-import { difficultySettings, type Difficulty } from './config'
+import { difficultySettings, type Difficulty, type GameMode } from './config'
 
 export type CoachCode = 'S3' | 'S4' | 'S5' | 'B1'
 export type Berth = 'LB' | 'MB' | 'UB' | 'SL'
@@ -47,6 +47,7 @@ export interface BookingState {
   snipeCount: number
   captcha: { code: string; entered: string; wrong: number }
   difficulty: Difficulty
+  mode: GameMode
   passengers: number
   paymentMethod: 'upi' | 'card' | 'netbanking'
   extras: { insurance: boolean; meal: boolean; blanket: boolean; berthPreference: boolean }
@@ -178,11 +179,11 @@ export function createBookingState(
     seatsAvailable?: number
     startAt?: BookingStep
     difficulty?: Difficulty
-    passengers?: number
+    mode?: GameMode
   } = {},
 ): BookingState {
   const difficulty = options.difficulty ?? 'normal'
-  const passengers = Math.min(6, Math.max(1, options.passengers ?? 1))
+  const mode = options.mode ?? 'practice'
   const settings = difficultySettings(difficulty)
   const seed = options.seed ?? Math.floor(Math.random() * 1_000_000_000)
   const rng = mulberry32(seed)
@@ -214,7 +215,8 @@ export function createBookingState(
     idle: 0,
     toast: null,
     difficulty,
-    passengers,
+    mode,
+    passengers: 1,
     paymentMethod: 'upi',
     extras: { insurance: false, meal: false, blanket: false, berthPreference: false },
     mealChecked: false,
@@ -222,7 +224,7 @@ export function createBookingState(
     berthPreferenceChecked: false,
     convenienceFee: false,
     donationChecked: false,
-    idVerified: passengers === 1,
+    idVerified: true,
     hintsUsed: 0,
   }
 }
@@ -276,19 +278,21 @@ function tick(state: BookingState, dt: number): BookingState {
   next.idle += dt
 
   if (next.step === 'seats') {
-    next.seatTimer += dt
-    let seatsAvailable = next.seats_available
-    let seats = next.seats
-    let snipeCount = next.snipeCount
     const settings = difficultySettings(next.difficulty)
-    while (next.seatTimer >= settings.seatDropEvery) {
-      next.seatTimer -= settings.seatDropEvery
-      seatsAvailable -= 1
-      const result = snipeOne({ ...next, seats, snipeCount, seats_available: seatsAvailable })
-      seats = result.seats
-      snipeCount += 1
+    if (next.mode !== 'practice') {
+      next.seatTimer += dt
+      let seatsAvailable = next.seats_available
+      let seats = next.seats
+      let snipeCount = next.snipeCount
+      while (next.seatTimer >= settings.seatDropEvery) {
+        next.seatTimer -= settings.seatDropEvery
+        seatsAvailable -= 1
+        const result = snipeOne({ ...next, seats, snipeCount, seats_available: seatsAvailable })
+        seats = result.seats
+        snipeCount += 1
+      }
+      next = { ...next, seats, seats_available: Math.max(0, seatsAvailable), snipeCount }
     }
-    next = { ...next, seats, seats_available: Math.max(0, seatsAvailable), snipeCount }
 
     if (next.preferenceConfirmed) {
       next.preferenceTimer += dt
@@ -304,12 +308,12 @@ function tick(state: BookingState, dt: number): BookingState {
 
   if (next.step === 'otp') {
     next.otp = { ...next.otp, timeLeft: next.otp.timeLeft - dt }
-    if (next.otp.timeLeft <= 0) {
+    if (next.mode !== 'practice' && next.otp.timeLeft <= 0) {
       return fail(next, 'otp', 'The bank OTP expired before you found the real message.')
     }
   }
 
-  if (next.idle >= IDLE_EXPIRE) {
+  if (next.mode !== 'practice' && next.idle >= IDLE_EXPIRE) {
     return fail(next, 'session', 'You sat still for too long and the booking session expired.')
   }
 

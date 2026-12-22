@@ -80,7 +80,7 @@ describe('seat selection', () => {
   })
 
   it('auto-drops the seat counter and snipes unselected berths under time pressure', () => {
-    const state = createBookingState({ seed: 7 })
+    const state = createBookingState({ seed: 7, mode: 'speedrun' })
     const next = bookingReducer(state, { type: 'TICK', dt: 3 })
     expect(next.seats_available).toBeLessThan(state.seats_available)
     expect(next.seats.filter((seat) => seat.status === 'taken').length).toBeGreaterThan(
@@ -89,7 +89,7 @@ describe('seat selection', () => {
   })
 
   it('flips the pre-checked berth preference off after a few seconds', () => {
-    const state = createBookingState({ seed: 7 })
+    const state = createBookingState({ seed: 7, mode: 'speedrun' })
     const next = bookingReducer(state, { type: 'TICK', dt: 6 })
     expect(state.preferenceConfirmed).toBe(true)
     expect(next.preferenceConfirmed).toBe(false)
@@ -178,7 +178,7 @@ describe('checkout traps', () => {
 describe('OTP panic', () => {
   function atOtp(): BookingState {
     return run(
-      atCaptcha(createBookingState({ seed: 7, captcha: 'O0l158', otp: '914206' })),
+      atCaptcha(createBookingState({ seed: 7, captcha: 'O0l158', otp: '914206', mode: 'speedrun' })),
       { type: 'SET_CAPTCHA_INPUT', value: 'O0l158' },
       { type: 'SUBMIT_CAPTCHA' },
       { type: 'CHOOSE_INSURANCE', choice: 'no' },
@@ -222,7 +222,7 @@ describe('OTP panic', () => {
 
 describe('session and score', () => {
   it('fails on prolonged inactivity but resets the idle clock on input', () => {
-    const state = createBookingState({ seed: 7 })
+    const state = createBookingState({ seed: 7, mode: 'speedrun' })
     const idle = bookingReducer(state, { type: 'TICK', dt: 10 })
     expect(idle.idle).toBeGreaterThan(5)
     expect(idle.step).toBe('seats')

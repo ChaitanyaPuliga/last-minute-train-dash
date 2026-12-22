@@ -15,7 +15,7 @@ import {
   type CoachCode,
 } from '../game/booking'
 import { playSfx } from '../game/audio'
-import { defaultConfig, dailySeed, type RunConfig } from '../game/config'
+import { defaultConfig, type RunConfig } from '../game/config'
 
 interface BookingScreenProps {
   config?: RunConfig
@@ -42,10 +42,12 @@ function formatMoney(value: number): string {
 }
 
 export function BookingScreen({ config = defaultConfig(), onComplete, onFail }: BookingScreenProps) {
+  const hintsEnabled = config.hints && config.mode !== 'speedrun'
   const [state, dispatch] = useReducer(bookingReducer, undefined, () =>
     createBookingState({
       difficulty: config.difficulty,
-      seed: config.mode === 'daily' ? dailySeed() : config.seed,
+      mode: config.mode,
+      seed: config.seed,
     }),
   )
   const [noDodged, setNoDodged] = useState(false)
@@ -334,7 +336,7 @@ export function BookingScreen({ config = defaultConfig(), onComplete, onFail }: 
                     <span>NO BERTH SELECTED</span>
                   )}
                 </div>
-                {config.hints && (
+                {hintsEnabled && (
                   <button
                     type="button"
                     className="button button--ghost-dim"
@@ -401,7 +403,7 @@ export function BookingScreen({ config = defaultConfig(), onComplete, onFail }: 
                 </button>
               </div>
               <div className="captcha-actions">
-                {config.hints && (
+                {hintsEnabled && (
                   <button
                     type="button"
                     className="button button--ghost-dim"

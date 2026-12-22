@@ -1,6 +1,6 @@
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'legend'
 
-export type GameMode = 'story' | 'endless' | 'daily' | 'practice' | 'speedrun' | 'no-hints'
+export type GameMode = 'practice' | 'speedrun'
 
 export interface RunConfig {
   difficulty: Difficulty
@@ -11,12 +11,12 @@ export interface RunConfig {
 
 export const DIFFICULTIES: Difficulty[] = ['easy', 'normal', 'hard', 'legend']
 
-export const MODES: GameMode[] = ['story', 'endless', 'daily', 'practice', 'speedrun', 'no-hints']
+export const MODES: GameMode[] = ['practice', 'speedrun']
 
 export function defaultConfig(): RunConfig {
   return {
     difficulty: 'normal',
-    mode: 'story',
+    mode: 'practice',
     hints: true,
     seed: Math.floor(Math.random() * 1_000_000_000),
   }

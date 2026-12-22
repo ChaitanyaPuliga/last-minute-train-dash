@@ -7,7 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { playSfx } from '../game/audio'
-import { difficultySettings, type Difficulty } from '../game/config'
+import { difficultySettings, type Difficulty, type GameMode } from '../game/config'
 import {
   STATION_HEIGHT,
   STATION_WIDTH,
@@ -36,6 +36,7 @@ import {
 
 interface StationScreenProps {
   difficulty?: Difficulty
+  mode?: GameMode
   onBoard: (outcome: BoardingOutcome, elapsedSeconds: number) => void
   onMissed: (elapsedSeconds: number) => void
 }
@@ -131,10 +132,16 @@ function formatClock(seconds: number): string {
   return `00:${String(safe).padStart(2, '0')}`
 }
 
-export function StationScreen({ difficulty = 'normal', onBoard, onMissed }: StationScreenProps) {
+export function StationScreen({ difficulty = 'normal', mode = 'practice', onBoard, onMissed }: StationScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const settings = difficultySettings(difficulty)
-  const [initialRun] = useState<StationRun>(() => createStationRun({ duration: settings.stationDuration }))
+  const stationDuration =
+    mode === 'practice'
+      ? Math.round(settings.stationDuration * 1.25)
+      : mode === 'speedrun'
+        ? Math.round(settings.stationDuration * 0.7)
+        : settings.stationDuration
+  const [initialRun] = useState<StationRun>(() => createStationRun({ duration: stationDuration }))
   const runRef = useRef<StationRun>(initialRun)
   const keysRef = useRef({ left: false, right: false })
   const pausedRef = useRef(false)

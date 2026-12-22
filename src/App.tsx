@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { setAudioMuted } from './game/audio'
 import { createBookingState, type BookingState } from './game/booking'
-import { defaultConfig, dailySeed, type RunConfig } from './game/config'
+import { defaultConfig, type RunConfig } from './game/config'
 import { computeFinalScore } from './game/scoring'
 import { evaluateAchievements, type RunSummary } from './game/achievements'
 import { writeLeaderboardEntry, type LeaderboardEntry } from './game/leaderboard'
@@ -145,7 +145,7 @@ function readRunConfig(): RunConfig {
     return {
       ...base,
       ...parsed,
-      seed: parsed.mode === 'daily' ? dailySeed() : (parsed.seed ?? base.seed),
+      seed: parsed.seed ?? base.seed,
     }
   } catch {
     return base
@@ -192,10 +192,11 @@ export default function App() {
   const resetRun = (nextConfig = config) => {
     setOutcome(null)
     setStationSeconds(0)
-    const seed = nextConfig.mode === 'daily' ? dailySeed() : nextConfig.seed
+    const seed = nextConfig.seed
     setBooking(
       createBookingState({
         difficulty: nextConfig.difficulty,
+        mode: nextConfig.mode,
         seed,
       }),
     )
@@ -381,6 +382,7 @@ export default function App() {
       {phase === 'station' && (
         <StationScreen
           difficulty={config.difficulty}
+          mode={config.mode}
           onBoard={(result, elapsed) => {
             if (booking) finalizeRun(booking, result, elapsed)
             setOutcome(result)
@@ -413,27 +415,6 @@ export default function App() {
           leaderboard={leaderboard}
           onRetry={retryFromBookingFailure}
           onHome={goHome}
-          onNextRound={
-            config.mode === 'endless'
-              ? () => {
-                  const nextDifficulty: RunConfig['difficulty'] =
-                    config.difficulty === 'easy'
-                      ? 'normal'
-                      : config.difficulty === 'normal'
-                        ? 'hard'
-                        : 'legend'
-                  const nextConfig = { ...config, difficulty: nextDifficulty, seed: Math.floor(Math.random() * 1_000_000_000) }
-                  setConfig(nextConfig)
-                  try {
-                    window.localStorage.setItem('lmd-config', JSON.stringify(nextConfig))
-                  } catch {
-                    // Ignore storage failures.
-                  }
-                  resetRun(nextConfig)
-                  setPhase('booking')
-                }
-              : undefined
-          }
         />
       )}
     </div>
