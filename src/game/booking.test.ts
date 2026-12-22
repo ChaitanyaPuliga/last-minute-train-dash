@@ -139,18 +139,27 @@ describe('checkout traps', () => {
     expect(firstPress.autoRecheckDone).toBe(true)
   })
 
-  it('charges the base fare only after extras are unchecked', () => {
-    const state = run(atCheckout(), { type: 'PRESS_PAY' }, { type: 'TOGGLE_EXTRAS' })
+  it('charges the base fare only after every re-added extra is unchecked', () => {
+    const state = run(
+      atCheckout(),
+      { type: 'PRESS_PAY' },
+      { type: 'TOGGLE_EXTRAS' },
+      { type: 'TOGGLE_MEAL' },
+      { type: 'TOGGLE_BLANKET' },
+      { type: 'TOGGLE_BERTH_PREF' },
+      { type: 'TOGGLE_CONVENIENCE' },
+      { type: 'TOGGLE_DONATION' },
+    )
     expect(state.extrasChecked).toBe(false)
     const paying = bookingReducer(state, { type: 'PRESS_PAY' })
     expect(paying.step).toBe('paying')
     expect(paying.fees).toBe(1455)
   })
 
-  it('charges the extra 45 paise when the re-added insurance stays checked', () => {
+  it('charges all re-added extras when they stay checked', () => {
     const paying = run(atCheckout(), { type: 'PRESS_PAY' }, { type: 'PRESS_PAY' })
     expect(paying.step).toBe('paying')
-    expect(paying.fees).toBe(1455.45)
+    expect(paying.fees).toBe(1705.45)
   })
 
   it('freezes at the bank step and adds delay when the player retries', () => {

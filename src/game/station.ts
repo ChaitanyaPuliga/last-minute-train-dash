@@ -119,7 +119,7 @@ export const ANNOUNCEMENTS: Announcement[] = [
   },
 ]
 
-export function createStationRun(): StationRun {
+export function createStationRun(options: { duration?: number } = {}): StationRun {
   return {
     ticket: TICKET,
     trains: [
@@ -154,7 +154,7 @@ export function createStationRun(): StationRun {
     announcements: ANNOUNCEMENTS,
     triggered: [],
     elapsed: 0,
-    duration: STATION_DURATION,
+    duration: options.duration ?? STATION_DURATION,
     player: { x: 96, platform: 1 },
   }
 }
@@ -222,7 +222,13 @@ export function obstacleAt(platform: Platform, x: number): Obstacle | undefined 
   )
 }
 
-export function movePlayer(state: StationRun, dt: number, direction: -1 | 0 | 1): StationRun {
+export function movePlayer(
+  state: StationRun,
+  dt: number,
+  direction: -1 | 0 | 1,
+  moveSpeed = 290,
+  obstacleSpeed = 158,
+): StationRun {
   if (direction === 0 || dt <= 0) return state
   let x = state.player.x
   let remaining = dt
@@ -230,7 +236,7 @@ export function movePlayer(state: StationRun, dt: number, direction: -1 | 0 | 1)
   // not only when the frame happens to start inside the obstacle.
   while (remaining > 0) {
     const slice = Math.min(remaining, 0.016)
-    const speed = obstacleAt(state.player.platform, x) ? 158 : 290
+    const speed = obstacleAt(state.player.platform, x) ? obstacleSpeed : moveSpeed
     x = Math.min(952, Math.max(48, x + direction * speed * slice))
     remaining -= slice
     if (x === 48 || x === 952) break

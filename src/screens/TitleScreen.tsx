@@ -1,7 +1,10 @@
 import { playSfx } from '../game/audio'
+import { DIFFICULTIES, MODES, STATION_LEVELS, type RunConfig } from '../game/config'
 
 interface TitleScreenProps {
-  onStart: () => void
+  config: RunConfig
+  onConfigChange: (config: RunConfig) => void
+  onStart: (config: RunConfig) => void
   debug?: {
     onBooking: () => void
     onPass: () => void
@@ -19,7 +22,8 @@ const BOARD_ROWS = [
   { number: '12727', name: 'GODAVARI EXP', platform: 'PF 2', status: 'ON TIME' },
 ]
 
-export function TitleScreen({ onStart, debug }: TitleScreenProps) {
+export function TitleScreen({ config, onConfigChange, onStart, debug }: TitleScreenProps) {
+  const update = (patch: Partial<RunConfig>) => onConfigChange({ ...config, ...patch })
   return (
     <main className="title-screen">
       <div className="title-glow" aria-hidden="true" />
@@ -42,13 +46,58 @@ export function TitleScreen({ onStart, debug }: TitleScreenProps) {
             Book the ticket while the portal actively despises you. Then cross the junction and
             find the one train that will actually take you home.
           </p>
+          <section className="run-setup" aria-label="Run setup">
+            <label>
+              Difficulty
+              <select value={config.difficulty} onChange={(event) => update({ difficulty: event.target.value as RunConfig['difficulty'] })}>
+                {DIFFICULTIES.map((value) => (
+                  <option key={value} value={value}>{value}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Mode
+              <select value={config.mode} onChange={(event) => update({ mode: event.target.value as RunConfig['mode'] })}>
+                {MODES.map((value) => (
+                  <option key={value} value={value}>{value}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Station
+              <select value={config.stationLevel} onChange={(event) => update({ stationLevel: event.target.value as RunConfig['stationLevel'] })}>
+                {STATION_LEVELS.map((value) => (
+                  <option key={value} value={value}>{value}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Passengers
+              <input
+                type="number"
+                min={1}
+                max={6}
+                value={config.passengers}
+                onChange={(event) => update({ passengers: Math.min(6, Math.max(1, Number(event.target.value) || 1)) })}
+              />
+            </label>
+            <label className="run-setup__check">
+              <input
+                type="checkbox"
+                checked={config.hints}
+                onChange={(event) => update({ hints: event.target.checked })}
+              />
+              Hints
+            </label>
+          </section>
+
           <div className="title-actions">
             <button
               type="button"
               className="button button--signal button--large"
               onClick={() => {
                 playSfx('chime')
-                onStart()
+                onStart(config)
               }}
             >
               Start the dash

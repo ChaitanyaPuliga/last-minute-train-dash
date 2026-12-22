@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { setAudioMuted } from './game/audio'
 import { createBookingState, type BookingState } from './game/booking'
+import { defaultConfig, dailySeed, type RunConfig } from './game/config'
 import type { BoardingOutcome } from './game/station'
 import { BookingScreen } from './screens/BookingScreen'
 import { PassScreen } from './screens/PassScreen'
@@ -132,6 +133,22 @@ function readMuted(): boolean {
   }
 }
 
+function readRunConfig(): RunConfig {
+  const base = defaultConfig()
+  try {
+    const raw = window.localStorage.getItem('lmd-config')
+    if (!raw) return base
+    const parsed = JSON.parse(raw) as Partial<RunConfig>
+    return {
+      ...base,
+      ...parsed,
+      seed: parsed.mode === 'daily' ? dailySeed() : (parsed.seed ?? base.seed),
+    }
+  } catch {
+    return base
+  }
+}
+
 export default function App() {
   const [boot] = useState<BootState>(readBoot)
   const [phase, setPhase] = useState<Phase>(boot.phase)
@@ -139,6 +156,7 @@ export default function App() {
   const [outcome, setOutcome] = useState<BoardingOutcome | null>(boot.outcome)
   const [stationSeconds, setStationSeconds] = useState(boot.stationSeconds)
   const [muted, setMuted] = useState(readMuted)
+  const [config, setConfig] = useState<RunConfig>(() => readRunConfig())
 
   useEffect(() => {
     setAudioMuted(muted)
@@ -153,14 +171,31 @@ export default function App() {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
   }, [phase])
 
-  const resetRun = () => {
+  const resetRun = (nextConfig = config) => {
     setOutcome(null)
     setStationSeconds(0)
-    setBooking(createBookingState())
+    const seed = nextConfig.mode === 'daily' ? dailySeed() : nextConfig.seed
+    setBooking(
+      createBookingState({
+        difficulty: nextConfig.difficulty,
+        passengers: nextConfig.passengers,
+        seed,
+      }),
+    )
   }
 
-  const startGame = () => {
-    resetRun()
+  const startGame = (nextConfig?: RunConfig) => {
+    if (nextConfig) {
+      setConfig(nextConfig)
+      try {
+        window.localStorage.setItem('lmd-config', JSON.stringify(nextConfig))
+      } catch {
+        // Ignore storage failures.
+      }
+      resetRun(nextConfig)
+    } else {
+      resetRun()
+    }
     setPhase('booking')
   }
 
@@ -243,6 +278,15 @@ export default function App() {
 
       {phase === 'title' && (
         <TitleScreen
+          config={config}
+          onConfigChange={(next) => {
+            setConfig(next)
+            try {
+              window.localStorage.setItem('lmd-config', JSON.stringify(next))
+            } catch {
+              // Ignore storage failures.
+            }
+          }}
           onStart={startGame}
           debug={
             boot.debug
@@ -261,6 +305,7 @@ export default function App() {
 
       {phase === 'booking' && (
         <BookingScreen
+          config={config}
           onComplete={(state) => {
             setBooking(state)
             setPhase('pass')
@@ -279,6 +324,7 @@ export default function App() {
 
       {phase === 'station' && (
         <StationScreen
+          difficulty={config.difficulty}
           onBoard={(result, elapsed) => {
             setOutcome(result)
             setStationSeconds(elapsed)
