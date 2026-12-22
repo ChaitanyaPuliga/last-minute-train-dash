@@ -18,7 +18,7 @@ describe('station scenario', () => {
       coach: 'S4',
     })
     const target = run.trains.find((train) => train.number === '12728')!
-    expect(target.platform).toBe(3)
+    expect(target.platform).toBe(5)
   })
 
   it('applies real PA updates to the same train data the player boards', () => {
@@ -27,8 +27,8 @@ describe('station scenario', () => {
     const target = state.trains.find((train) => train.number === '12728')!
     const decoy = state.trains.find((train) => train.number === '17228')!
     expect(target.platform).toBe(1)
-    expect(decoy.platform).toBe(3)
-    expect(state.triggered.at(-1)?.text).toContain('rescheduled from PF 3 to PF 1')
+    expect(decoy.platform).toBe(5)
+    expect(state.triggered.at(-1)?.text).toContain('rescheduled from PF 5 to PF 1')
   })
 
   it('keeps platform assignments unchanged for a noise announcement', () => {
@@ -47,7 +47,8 @@ describe('platform movement', () => {
     expect(isInStairZone(start.player.x)).toBe(true)
     expect(changePlatform(start, 'up')?.player.platform).toBe(2)
     const middle = changePlatform(start, 'up')!
-    expect(changePlatform(changePlatform(middle, 'up')!, 'up')).toBeNull()
+    const top = changePlatform(changePlatform(changePlatform(middle, 'up')!, 'up')!, 'up')!
+    expect(changePlatform(top, 'up')).toBeNull()
     const away = { ...start, player: { ...start.player, x: 500 } }
     expect(changePlatform(away, 'up')).toBeNull()
   })

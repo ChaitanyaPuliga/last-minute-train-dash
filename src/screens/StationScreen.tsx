@@ -91,7 +91,7 @@ function nearestDoor(run: StationRun): NearestDoor | null {
 }
 
 function buildBoards(run: StationRun): BoardSummary[] {
-  return ([1, 2, 3] as Platform[]).map((platform) => {
+  return ([1, 2, 3, 4, 5] as Platform[]).map((platform) => {
     const train = run.trains.find((candidate) => candidate.platform === platform)
     return {
       platform,
