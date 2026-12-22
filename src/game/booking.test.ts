@@ -38,7 +38,7 @@ describe('booking setup', () => {
   it('generates a six-character captcha only from the look-alike alphabet', () => {
     const code = generateCaptcha(() => 0.37)
     expect(code).toHaveLength(6)
-    expect(code).toMatch(/^[0O1lI5S8B2Zgq]{6}$/)
+    expect(code).toMatch(/^[0O1l5S8B2Zgq]{6}$/)
   })
 
   it('generates a six-digit bank OTP', () => {
@@ -98,25 +98,25 @@ describe('seat selection', () => {
 
 describe('captcha gate', () => {
   it('advances to checkout on the exact, case-sensitive code', () => {
-    const state = atCaptcha(createBookingState({ seed: 7, captcha: 'O0l1I8' }))
+    const state = atCaptcha(createBookingState({ seed: 7, captcha: 'O0l158' }))
     const next = run(
       state,
-      { type: 'SET_CAPTCHA_INPUT', value: 'O0l1I8' },
+      { type: 'SET_CAPTCHA_INPUT', value: 'O0l158' },
       { type: 'SUBMIT_CAPTCHA' },
     )
     expect(next.step).toBe('checkout')
   })
 
   it('drops three seats and replaces the code on a wrong answer', () => {
-    const state = atCaptcha(createBookingState({ seed: 7, captcha: 'O0l1I8' }))
+    const state = atCaptcha(createBookingState({ seed: 7, captcha: 'O0l158' }))
     const next = run(
       state,
-      { type: 'SET_CAPTCHA_INPUT', value: 'O0l1i8' },
+      { type: 'SET_CAPTCHA_INPUT', value: 'O0L158' },
       { type: 'SUBMIT_CAPTCHA' },
     )
     expect(next.step).toBe('captcha')
     expect(next.seats_available).toBe(state.seats_available - 3)
-    expect(next.captcha.code).not.toBe('O0l1I8')
+    expect(next.captcha.code).not.toBe('O0l158')
     expect(next.captcha.wrong).toBe(1)
   })
 })
@@ -124,8 +124,8 @@ describe('captcha gate', () => {
 describe('checkout traps', () => {
   function atCheckout(): BookingState {
     return run(
-      atCaptcha(createBookingState({ seed: 7, captcha: 'O0l1I8' })),
-      { type: 'SET_CAPTCHA_INPUT', value: 'O0l1I8' },
+      atCaptcha(createBookingState({ seed: 7, captcha: 'O0l158' })),
+      { type: 'SET_CAPTCHA_INPUT', value: 'O0l158' },
       { type: 'SUBMIT_CAPTCHA' },
       { type: 'CHOOSE_INSURANCE', choice: 'no' },
     )
@@ -169,8 +169,8 @@ describe('checkout traps', () => {
 describe('OTP panic', () => {
   function atOtp(): BookingState {
     return run(
-      atCaptcha(createBookingState({ seed: 7, captcha: 'O0l1I8', otp: '914206' })),
-      { type: 'SET_CAPTCHA_INPUT', value: 'O0l1I8' },
+      atCaptcha(createBookingState({ seed: 7, captcha: 'O0l158', otp: '914206' })),
+      { type: 'SET_CAPTCHA_INPUT', value: 'O0l158' },
       { type: 'SUBMIT_CAPTCHA' },
       { type: 'CHOOSE_INSURANCE', choice: 'no' },
       { type: 'PRESS_PAY' },

@@ -6,7 +6,7 @@ export type BookingFailure = 'waitlist' | 'session' | 'otp'
 
 export const COACHES: CoachCode[] = ['S3', 'S4', 'S5', 'B1']
 export const BERTHS: Berth[] = ['LB', 'MB', 'UB', 'SL']
-export const CAPTCHA_ALPHABET = '0O1lI5S8B2Zgq'
+export const CAPTCHA_ALPHABET = '0O1l5S8B2Zgq'
 export const BASE_FARE = 1455
 export const INSURANCE_FARE = 0.45
 export const SEAT_START = 12
@@ -18,7 +18,7 @@ export const OTP_SECONDS = 12
 export const BANK_FREEZE_SECONDS = 4
 
 const SEAT_BASE: Record<CoachCode, number> = { S3: 1, S4: 25, S5: 49, B1: 73 }
-const CAPTCHA_PAIRS = ['0O', 'O0', '1l', 'l1', 'I1', '1I', '5S', 'S5', '8B', 'B8', '2Z', 'Z2', 'gq', 'qg']
+const CAPTCHA_PAIRS = ['0O', 'O0', '1l', 'l1', '5S', 'S5', '8B', 'B8', '2Z', 'Z2', 'gq', 'qg']
 
 export interface Seat {
   id: string

@@ -39,7 +39,7 @@ clock runs out.
 | 0:00–0:05 | Intro card: "Tatkal at 11:59 PM is a hostage negotiation with a website." | — |
 | 0:05–0:11.6 | Live title screen; click **Start the dash** | `ACT 1 · TATKAL NIGHTMARE` — Book a Tatkal ticket at 11:59 PM on a portal that is openly hostile. |
 | 0:11.6–0:18 | Seat map; coach `S4`, berth `26 LB` selected as seats drop | `TRAP 01 · SEATS DISAPPEARING` — The seat counter leaks toward zero while trap berths hide behind green 'Available' labels. |
-| 0:18–0:22.4 | Look-alike CAPTCHA, typed and verified | `TRAP 02 · LOOK-ALIKE CAPTCHA` — Look-alike glyphs: 0/O, 1/l/I, 5/S, 8/B, g/q. A wrong guess burns three more seats. |
+| 0:18–0:22.4 | Look-alike CAPTCHA, typed and verified | `TRAP 02 · LOOK-ALIKE CAPTCHA` — Look-alike glyphs: 0/O, 1/l, 5/S, 8/B, 2/Z, g/q. A wrong guess burns three more seats. |
 | 0:22.4–0:29.1 | Insurance modal; click **No, I like risk** | `TRAP 03 · AUTO-RE-ADDED INSURANCE` — Travel insurance is pre-ticked. Say no — then watch it quietly re-add itself when you press Pay. |
 | 0:29.1–0:34.6 | Checkout; insurance re-added at Pay, then unchecked | `TRAP 04 · AUTO-RE-CHECKED EXTRAS` — Extras re-check at payment. Uncheck what you didn't ask for — then pay. |
 | 0:34.6–0:39.6 | Payment crawls to 99% and freezes | `TRAP 05 · THE 99% BANK FREEZE` — Payment freezes at 99%. Don't retry — every retry adds another freeze. |

@@ -341,7 +341,7 @@ export function BookingScreen({ onComplete, onFail }: BookingScreenProps) {
             <p className="portal-kicker">Step 2 of 4 · Security theatre</p>
             <h1 id="captcha-title">Prove you are not a robot. Or a hurried human.</h1>
             <p className="portal-lede">
-              Type the six characters exactly. Case matters. Serifs are a myth.
+              Type the six characters exactly. Case matters. Read twice — the seats won’t wait.
             </p>
 
             <div className="captcha-wrap">
@@ -350,7 +350,9 @@ export function BookingScreen({ onComplete, onFail }: BookingScreenProps) {
             </div>
 
             <form className="captcha-form" onSubmit={submitCaptcha}>
-              <label htmlFor="captcha-input">Characters shown above</label>
+              <label htmlFor="captcha-input">
+                Characters shown above — watch 0/O, 1/l, 5/S, 8/B, 2/Z, g/q
+              </label>
               <div className="captcha-row">
                 <input
                   ref={captchaInputRef}

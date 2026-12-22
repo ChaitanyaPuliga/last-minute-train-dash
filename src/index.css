@@ -1498,7 +1498,6 @@ kbd {
   font-size: 22px;
   font-weight: 600;
   letter-spacing: 0.3em;
-  text-transform: uppercase;
 }
 
 .text-input--otp {
