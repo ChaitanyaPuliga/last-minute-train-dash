@@ -1,6 +1,5 @@
 import { playSfx } from '../game/audio'
-import { DIFFICULTIES, MODES, STATION_LEVELS, type RunConfig } from '../game/config'
-import { t } from '../game/i18n'
+import { DIFFICULTIES, MODES, type RunConfig } from '../game/config'
 
 interface TitleScreenProps {
   config: RunConfig
@@ -64,24 +63,6 @@ export function TitleScreen({ config, onConfigChange, onStart, debug }: TitleScr
                 ))}
               </select>
             </label>
-            <label>
-              Station
-              <select value={config.stationLevel} onChange={(event) => update({ stationLevel: event.target.value as RunConfig['stationLevel'] })}>
-                {STATION_LEVELS.map((value) => (
-                  <option key={value} value={value}>{value}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Passengers
-              <input
-                type="number"
-                min={1}
-                max={6}
-                value={config.passengers}
-                onChange={(event) => update({ passengers: Math.min(6, Math.max(1, Number(event.target.value) || 1)) })}
-              />
-            </label>
             <label className="run-setup__check">
               <input
                 type="checkbox"
@@ -89,27 +70,6 @@ export function TitleScreen({ config, onConfigChange, onStart, debug }: TitleScr
                 onChange={(event) => update({ hints: event.target.checked })}
               />
               Hints
-            </label>
-            <label>
-              Contrast
-              <select value={config.contrast} onChange={(event) => update({ contrast: event.target.value as RunConfig['contrast'] })}>
-                <option value="normal">Normal</option>
-                <option value="high">High</option>
-              </select>
-            </label>
-            <label>
-              Text size
-              <select value={config.textSize} onChange={(event) => update({ textSize: event.target.value as RunConfig['textSize'] })}>
-                <option value="normal">Normal</option>
-                <option value="large">Large</option>
-              </select>
-            </label>
-            <label>
-              Language
-              <select value={config.language} onChange={(event) => update({ language: event.target.value as RunConfig['language'] })}>
-                <option value="en">English</option>
-                <option value="hi">Hindi</option>
-              </select>
             </label>
           </section>
 
@@ -122,7 +82,7 @@ export function TitleScreen({ config, onConfigChange, onStart, debug }: TitleScr
                 onStart(config)
               }}
             >
-              {t(config.language, 'start')}
+              Start the dash
             </button>
             <span className="title-actions__note">
               No sign-up · 3 minutes · Sound on for full chaos

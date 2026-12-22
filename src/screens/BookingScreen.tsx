@@ -45,7 +45,6 @@ export function BookingScreen({ config = defaultConfig(), onComplete, onFail }: 
   const [state, dispatch] = useReducer(bookingReducer, undefined, () =>
     createBookingState({
       difficulty: config.difficulty,
-      passengers: config.passengers,
       seed: config.mode === 'daily' ? dailySeed() : config.seed,
     }),
   )

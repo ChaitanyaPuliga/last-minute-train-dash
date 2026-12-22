@@ -196,7 +196,6 @@ export default function App() {
     setBooking(
       createBookingState({
         difficulty: nextConfig.difficulty,
-        passengers: nextConfig.passengers,
         seed,
       }),
     )
@@ -289,11 +288,7 @@ export default function App() {
   }
 
   return (
-    <div
-      className={`app ${config.contrast === 'high' ? 'is-high-contrast' : ''} ${config.textSize === 'large' ? 'is-large-text' : ''}`}
-      data-phase={phase}
-      lang={config.language === 'hi' ? 'hi' : 'en'}
-    >
+    <div className="app" data-phase={phase}>
       <button
         type="button"
         className={`mute-button ${muted ? 'is-muted' : ''}`}

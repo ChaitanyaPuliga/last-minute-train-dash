@@ -2,37 +2,23 @@ export type Difficulty = 'easy' | 'normal' | 'hard' | 'legend'
 
 export type GameMode = 'story' | 'endless' | 'daily' | 'practice' | 'speedrun' | 'no-hints'
 
-export type StationLevel = 'junction' | 'terminus' | 'suburban' | 'night' | 'festival'
-
 export interface RunConfig {
   difficulty: Difficulty
   mode: GameMode
-  stationLevel: StationLevel
-  passengers: number
   hints: boolean
   seed: number
-  contrast: 'normal' | 'high'
-  textSize: 'normal' | 'large'
-  language: 'en' | 'hi'
 }
 
 export const DIFFICULTIES: Difficulty[] = ['easy', 'normal', 'hard', 'legend']
 
 export const MODES: GameMode[] = ['story', 'endless', 'daily', 'practice', 'speedrun', 'no-hints']
 
-export const STATION_LEVELS: StationLevel[] = ['junction', 'terminus', 'suburban', 'night', 'festival']
-
 export function defaultConfig(): RunConfig {
   return {
     difficulty: 'normal',
     mode: 'story',
-    stationLevel: 'junction',
-    passengers: 1,
     hints: true,
     seed: Math.floor(Math.random() * 1_000_000_000),
-    contrast: 'normal',
-    textSize: 'normal',
-    language: 'en',
   }
 }
 
