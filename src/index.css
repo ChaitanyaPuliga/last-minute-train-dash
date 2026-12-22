@@ -4182,6 +4182,24 @@ kbd {
   color: #f4e8d2;
 }
 
+.payment-method .button {
+  min-height: 44px;
+  background: #1f2a37;
+  color: #f4e8d2;
+  border: 1px solid #1f2a37;
+  font-weight: 700;
+}
+
+.payment-method .button:hover {
+  background: #2b3b52;
+}
+
+.payment-method .button.is-selected {
+  background: #f4c95d;
+  color: #1f2a37;
+  border-color: #8f6a16;
+}
+
 .result-achievements,
 .result-analytics,
 .result-leaderboard {
