@@ -519,7 +519,7 @@ export function BookingScreen({ config = defaultConfig(), onComplete, onFail }: 
                     <button
                       key={method}
                       type="button"
-                      className={`button button--ghost-dim ${state.paymentMethod === method ? 'is-selected' : ''}`}
+                      className={`button button--payment ${state.paymentMethod === method ? 'is-selected' : ''}`}
                       onClick={() => {
                         playSfx('click')
                         dispatch({ type: 'SET_PAYMENT_METHOD', method })
