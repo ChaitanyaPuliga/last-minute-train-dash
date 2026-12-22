@@ -16,30 +16,50 @@ clock runs out.
 
 ## 90-second demo video
 
-`demo/last-minute-train-dash-demo.mp4` — recorded from the deployed single-file build. Real
-interaction only: no debug jumps, no simulated outcomes.
+[![Demo poster](../demo/poster.png)](../demo/last-minute-train-dash-demo.mp4)
 
-### 90-second shot list / script
+**File:** [`demo/last-minute-train-dash-demo.mp4`](../demo/last-minute-train-dash-demo.mp4) —
+**84.5 seconds**, 1440×960, 30 fps, H.264 + AAC, 5.5 MB, under the 90-second limit.
 
-| Time | On screen | What the caption / narrator says |
+- Captured from the live deployed build (<https://chaitanyapuliga.github.io/last-minute-train-dash/>)
+  on 22 December 2026 with headed Chromium (Xvfb + ffmpeg x11grab).
+- One continuous real playthrough with keyboard/mouse input, no debug jumps, no simulated outcomes
+  — opening move is **12728 → coach S4**, finishing **1452 / 1566, Tatkal Legend**. Gameplay is
+  slowed to 0.84× so the traps have room to read; all on-screen timers are game time.
+- Narration is carried by burned-in captions (kicker + one-line explainer). Audio is an original
+  procedural synth bed with a PA chime on the Act 2 card; there is no third-party music and no
+  voiceover.
+- Intro, Act 2 and outro cards use screenshots from the real build; the rest is unretouched capture
+  (cropped 1440×900, plus a 60 px caption strip).
+
+### Actual shot list (84.5 s)
+
+| Time | On screen | Burned-in caption |
 | --- | --- | --- |
-| 0:00–0:06 | Title screen, departure board + hero ticket | "Tatkal at 11:59 PM is a hostage negotiation with a website. This is that feeling, playable in two acts." |
-| 0:06–0:14 | Seat map, AVAILABLE counter ticking down | "Act 1: the seat counter leaks toward zero while trap berths hide behind green 'Available' labels. Read the berth, not the bargain." |
-| 0:14–0:22 | Seat chosen, CAPTCHA appears (`0O1lI5S8B2Zgq` look-alikes) | "The CAPTCHA is built from look-alike glyphs; a wrong guess burns three more seats." |
-| 0:22–0:32 | Checkout, insurance modal, forced extras re-tick themselves | "Insurance is pre-ticked and re-checks itself after you say no. Uncheck what you did not ask for." |
-| 0:32–0:43 | Pay → progress freezes at 99% → four SMS bubbles | "The payment freezes at 99%. Four SMS bubbles fight for your attention; only one has the right sender, purpose and amount." |
-| 0:43–0:50 | OTP typed, Confirmed Pass screen | "Right OTP in time — your seat exists. Getting the berth was only half the problem." |
-| 0:50–1:04 | Junction canvas; PA swaps 12728 from PF 3 to PF 1; boards update | "Act 2: at the junction, the 12728 Godavari Exp starts on PF 3, a decoy shares its name, and the PA moves the real train to PF 1 at 00:09." |
-| 1:04–1:18 | Walk along PF 1, pass the crowd, reach coach S4 door, BOARD | "You check the number, direction and coach order on the board and in the PA, then walk to coach S4 — not the look-alike, not the wrong direction, not the engine." |
-| 1:18–1:30 | Result screen: Confirmed Pass, score breakdown, rank, replay | "Right train, right coach, right direction: 650 points plus a speed bonus. Every trap corresponds to a real choice — and the run takes three minutes." |
+| 0:00–0:05 | Intro card: "Tatkal at 11:59 PM is a hostage negotiation with a website." | — |
+| 0:05–0:11.6 | Live title screen; click **Start the dash** | `ACT 1 · TATKAL NIGHTMARE` — Book a Tatkal ticket at 11:59 PM on a portal that is openly hostile. |
+| 0:11.6–0:18 | Seat map; coach `S4`, berth `26 LB` selected as seats drop | `TRAP 01 · SEATS DISAPPEARING` — The seat counter leaks toward zero while trap berths hide behind green 'Available' labels. |
+| 0:18–0:22.4 | Look-alike CAPTCHA, typed and verified | `TRAP 02 · LOOK-ALIKE CAPTCHA` — Look-alike glyphs: 0/O, 1/l/I, 5/S, 8/B, g/q. A wrong guess burns three more seats. |
+| 0:22.4–0:29.1 | Insurance modal; click **No, I like risk** | `TRAP 03 · AUTO-RE-ADDED INSURANCE` — Travel insurance is pre-ticked. Say no — then watch it quietly re-add itself when you press Pay. |
+| 0:29.1–0:34.6 | Checkout; insurance re-added at Pay, then unchecked | `TRAP 04 · AUTO-RE-CHECKED EXTRAS` — Extras re-check at payment. Uncheck what you didn't ask for — then pay. |
+| 0:34.6–0:39.6 | Payment crawls to 99% and freezes | `TRAP 05 · THE 99% BANK FREEZE` — Payment freezes at 99%. Don't retry — every retry adds another freeze. |
+| 0:39.6–0:44.8 | Four SMS bubbles; real OTP read from `BK-HDFC-T` and entered | `TRAP 06 · DECOY SMS / OTP` — Four SMS bubbles fight for one real OTP. Check sender, amount and purpose — fast. |
+| 0:44.8–0:49.5 | Confirmed Pass; click **Head to the junction** | `ACT 1 CLEARED · CONFIRMED PASS` — Right OTP in time: your seat exists. Now find the train. |
+| 0:49.5–0:51.7 | Act 2 card: "Your seat exists. Your train is somewhere else." | — |
+| 0:51.7–0:57.3 | Junction opens: 12728 on PF 3, 12727 look-alike, 17228 unnamed | `ACT 2 · JUNCTION DEDUCTION` — 12728 starts on PF 3. A look-alike shares its name; another board hides its name. |
+| 0:57.6–1:03.8 | PA update lands at ~1:02; 12728 slides from PF 3 to PF 1; boards update | `THE REAL PA UPDATE` — PA: '12728 rescheduled from PF 3 to PF 1.' Number, direction and coach order confirm it. |
+| 1:03.8–1:08.8 | Walk PF 1 to coach S4 door; **Board** lights up and is pressed | `COACH DEDUCTION` — Walk PF 1 to coach S4. Right number, right direction, right coach — or a long night. |
+| 1:09.2–1:16.7 | Result: **You made it home.** 1452 / 1566, Tatkal Legend | `CONFIRMED PASS · TATKAL LEGEND` — Right train, right coach, right direction: 650 + speed bonus = 1452 / 1566. |
+| 1:17–1:24.5 | Outro card: play link, repo, stats, score ticket | — |
 
 ## Submission checklist (due 6:00 PM IST, 22 Dec 2026)
 
 - [x] Playable game link (browser, desktop + 360 px mobile, no install)
 - [x] Public GitHub repo created after 11:45 AM IST on 22 Dec 2026
-- [ ] 90-second demo video uploaded / linked in Devpost
-- [ ] Two-sentence blurb pasted into Devpost
 - [x] Single self-contained `dist/index.html` build (also deployed via GitHub Pages)
+- [x] Demo video recorded (84.5 s, real playthrough, captions, original synth bed)
+- [ ] Demo video uploaded (YouTube / Devpost) and linked on Devpost
+- [ ] Two-sentence blurb pasted into Devpost (copy from top of this file)
 
 ## Notes for judges
 

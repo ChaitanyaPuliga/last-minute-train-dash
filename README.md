@@ -9,6 +9,13 @@ goalposts. This game turns that two-part nightly ordeal into two short, fair, cr
 **Play now:** <https://chaitanyapuliga.github.io/last-minute-train-dash/> (single self-contained
 `index.html`, works on desktop and phones, ~3 minutes per run).
 
+[![Watch the 84-second demo](demo/poster.png)](demo/last-minute-train-dash-demo.mp4)
+
+**Demo video (84.5 s, under the 90 s limit):**
+[`demo/last-minute-train-dash-demo.mp4`](demo/last-minute-train-dash-demo.mp4) — real gameplay
+captured from the deployed build, with burned-in captions and an original synth bed. The run shown
+finishes with a Confirmed Pass: **1452 / 1566 — Tatkal Legend**.
+
 ![Title screen](docs/screenshots/title-desktop.png)
 
 ## The real problem
@@ -88,8 +95,11 @@ src/
     audio.ts              Web Audio synthesized SFX
   index.css               full visual system, responsive + reduced-motion rules
 docs/
-  DEVPOST.md              two-sentence Devpost blurb, demo notes, submission checklist
+  DEVPOST.md              two-sentence Devpost blurb, demo shot list, submission checklist
   screenshots/            README / Devpost images
+demo/
+  last-minute-train-dash-demo.mp4   84.5 s gameplay demo (H.264 + AAC, 1440×960)
+  poster.png                        demo thumbnail (full-size intro card)
 ```
 
 ## Run locally
@@ -118,11 +128,14 @@ Append `?debug=1` to the URL (or use the debug drawer on the title screen) and a
 - Playable link: <https://chaitanyapuliga.github.io/last-minute-train-dash/>
 - Repo: <https://github.com/ChaitanyaPuliga/last-minute-train-dash> (public, created 22 Dec 2026
   after 11:45 AM IST)
-- Demo video (90 s): [`demo/last-minute-train-dash-demo.mp4`](demo/last-minute-train-dash-demo.mp4)
-- Devpost blurb and demo script: [`docs/DEVPOST.md`](docs/DEVPOST.md)
+- Demo video (84.5 s, under the 90 s limit):
+  [`demo/last-minute-train-dash-demo.mp4`](demo/last-minute-train-dash-demo.mp4) ·
+  [`demo/poster.png`](demo/poster.png)
+- Devpost blurb and demo shot list: [`docs/DEVPOST.md`](docs/DEVPOST.md)
 
 ## Credits
 
 Built solo for LARPATHON 2026. Indian Railways, IRCTC and Tatkal are referenced as parody only —
 no real tickets were booked, no real money was charged, and every trap is a real feeling. Released
-under the [MIT License](LICENSE).
+under the [MIT License](LICENSE). Demo video scored with an original procedural synth bed
+(Python + ffmpeg), so there are no third-party audio assets.
