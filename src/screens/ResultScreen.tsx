@@ -3,13 +3,20 @@ import { playSfx } from '../game/audio'
 import { BASE_FARE, selectedSeat, type BookingFailure, type BookingState } from '../game/booking'
 import { computeFinalScore } from '../game/scoring'
 import type { BoardingOutcome } from '../game/station'
+import type { RunSummary } from '../game/achievements'
+import { ACHIEVEMENTS } from '../game/achievements'
+import type { LeaderboardEntry } from '../game/leaderboard'
 
 interface ResultScreenProps {
   booking: BookingState
   outcome: BoardingOutcome | null
   stationSeconds: number
+  summary: RunSummary | null
+  achievements: string[]
+  leaderboard: LeaderboardEntry[]
   onRetry: () => void
   onHome: () => void
+  onNextRound?: () => void
 }
 
 type ConfettiStyle = CSSProperties & {
@@ -64,8 +71,12 @@ export function ResultScreen({
   booking,
   outcome,
   stationSeconds,
+  summary,
+  achievements,
+  leaderboard,
   onRetry,
   onHome,
+  onNextRound,
 }: ResultScreenProps) {
   const seat = selectedSeat(booking)
 
@@ -189,6 +200,18 @@ export function ResultScreen({
           </div>
         </div>
 
+        {summary && (
+          <div className="result-analytics">
+            <span>RUN ANALYTICS</span>
+            <div><b>Seats left</b><span>{booking.seats_available}</span></div>
+            <div><b>CAPTCHA retries</b><span>{summary.captchaWrong}</span></div>
+            <div><b>OTP retries</b><span>{summary.otpAttempts}</span></div>
+            <div><b>Hints used</b><span>{summary.hintsUsed}</span></div>
+            <div><b>Traps hit</b><span>{summary.trapsHit}</span></div>
+            <div><b>Passengers</b><span>{summary.passengers}</span></div>
+          </div>
+        )}
+
         <p className="result-tip">
           {isFull
             ? 'Next time: try booking with more seats intact for a bigger score.'
@@ -197,6 +220,41 @@ export function ResultScreen({
               : 'Check the number, the direction and the latest PA announcement before boarding.'}
         </p>
 
+        {onNextRound && (
+          <div className="result-actions">
+            <button
+              type="button"
+              className="button button--signal button--large"
+              onClick={() => {
+                playSfx('click')
+                onNextRound()
+              }}
+            >
+              Next round
+            </button>
+          </div>
+        )}
+        {achievements.length > 0 && (
+          <div className="result-achievements">
+            <span>UNLOCKED</span>
+            {achievements.map((id) => {
+              const item = ACHIEVEMENTS.find((entry) => entry.id === id)
+              return item ? <strong key={id}>{item.title}</strong> : null
+            })}
+          </div>
+        )}
+        {leaderboard.length > 0 && (
+          <div className="result-leaderboard">
+            <span>TOP RUNS</span>
+            {leaderboard.slice(0, 5).map((entry, index) => (
+              <div key={`${entry.date}-${index}`}>
+                <b>#{index + 1}</b>
+                <span>{entry.total}</span>
+                <small>{entry.rank} · {entry.mode}</small>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="result-actions">
           <button
             type="button"
