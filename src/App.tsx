@@ -1,0 +1,312 @@
+import { useEffect, useState } from 'react'
+import { setAudioMuted } from './game/audio'
+import { createBookingState, type BookingState } from './game/booking'
+import type { BoardingOutcome } from './game/station'
+import { BookingScreen } from './screens/BookingScreen'
+import { PassScreen } from './screens/PassScreen'
+import { ResultScreen } from './screens/ResultScreen'
+import { StationScreen } from './screens/StationScreen'
+import { TitleScreen } from './screens/TitleScreen'
+
+type Phase = 'title' | 'booking' | 'pass' | 'station' | 'result'
+
+interface BootState {
+  phase: Phase
+  booking: BookingState | null
+  outcome: BoardingOutcome | null
+  stationSeconds: number
+  debug: boolean
+}
+
+const FULL_OUTCOME: BoardingOutcome = {
+  kind: 'full',
+  title: 'Confirmed pass',
+  message:
+    'You boarded 12728 Godavari Exp in coach S4, berth LB · 32. Home is actually within reach.',
+  points: 650,
+  trainNumber: '12728',
+  coach: 'S4',
+  destination: 'VISAKHAPATNAM',
+}
+
+const PARTIAL_OUTCOME: BoardingOutcome = {
+  kind: 'partial',
+  title: 'Scramble board',
+  message:
+    'Right train, wrong coach: you scrambled into S5 instead of S4. Walk 2 coaches inside with your heavy bag.',
+  points: 320,
+  trainNumber: '12728',
+  coach: 'S5',
+  destination: 'VISAKHAPATNAM',
+}
+
+const LOST_OUTCOME: BoardingOutcome = {
+  kind: 'fail',
+  title: 'Lost in transit',
+  message:
+    'You boarded 12727 Godavari Exp — now heading to HYDERABAD. That was the opposite-direction look-alike.',
+  points: 0,
+  trainNumber: '12727',
+  coach: 'S4',
+  destination: 'HYDERABAD',
+}
+
+function completedBooking(seed = 20261222): BookingState {
+  const base = createBookingState({ seed })
+  const chosen =
+    base.seats.find((seat) => seat.coach === 'S4' && seat.status === 'available') ??
+    base.seats.find((seat) => seat.status === 'available')!
+  return {
+    ...base,
+    step: 'done',
+    seats_available: 7,
+    selectedCoach: chosen.coach,
+    selectedSeatId: chosen.id,
+    insuranceChoice: 'no',
+    extrasChecked: false,
+    autoRecheckDone: true,
+    fees: 1455,
+    elapsed: 46,
+    captcha: { ...base.captcha, wrong: 1 },
+  }
+}
+
+function readBoot(): BootState {
+  const params = new URLSearchParams(window.location.search)
+  const debug = params.get('debug') === '1'
+  const scene = debug ? params.get('scene') : null
+
+  switch (scene) {
+    case 'booking':
+      return { phase: 'booking', booking: null, outcome: null, stationSeconds: 0, debug }
+    case 'pass':
+      return {
+        phase: 'pass',
+        booking: completedBooking(),
+        outcome: null,
+        stationSeconds: 0,
+        debug,
+      }
+    case 'station':
+      return {
+        phase: 'station',
+        booking: completedBooking(),
+        outcome: null,
+        stationSeconds: 0,
+        debug,
+      }
+    case 'result-win':
+      return {
+        phase: 'result',
+        booking: completedBooking(),
+        outcome: FULL_OUTCOME,
+        stationSeconds: 26,
+        debug,
+      }
+    case 'result-scramble':
+      return {
+        phase: 'result',
+        booking: completedBooking(),
+        outcome: PARTIAL_OUTCOME,
+        stationSeconds: 31,
+        debug,
+      }
+    case 'result-lost':
+      return {
+        phase: 'result',
+        booking: completedBooking(),
+        outcome: LOST_OUTCOME,
+        stationSeconds: 29,
+        debug,
+      }
+    default:
+      return { phase: 'title', booking: null, outcome: null, stationSeconds: 0, debug }
+  }
+}
+
+function readMuted(): boolean {
+  try {
+    return window.localStorage.getItem('lmd-muted') === '1'
+  } catch {
+    return false
+  }
+}
+
+export default function App() {
+  const [boot] = useState<BootState>(readBoot)
+  const [phase, setPhase] = useState<Phase>(boot.phase)
+  const [booking, setBooking] = useState<BookingState | null>(boot.booking)
+  const [outcome, setOutcome] = useState<BoardingOutcome | null>(boot.outcome)
+  const [stationSeconds, setStationSeconds] = useState(boot.stationSeconds)
+  const [muted, setMuted] = useState(readMuted)
+
+  useEffect(() => {
+    setAudioMuted(muted)
+    try {
+      window.localStorage.setItem('lmd-muted', muted ? '1' : '0')
+    } catch {
+      // Private mode / blocked storage: mute still works for this tab.
+    }
+  }, [muted])
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [phase])
+
+  const resetRun = () => {
+    setOutcome(null)
+    setStationSeconds(0)
+    setBooking(createBookingState())
+  }
+
+  const startGame = () => {
+    resetRun()
+    setPhase('booking')
+  }
+
+  const goHome = () => {
+    setOutcome(null)
+    setStationSeconds(0)
+    setBooking(null)
+    setPhase('title')
+  }
+
+  const retryFromBookingFailure = () => {
+    resetRun()
+    setPhase('booking')
+  }
+
+  const debugStart = (scene: 'booking' | 'pass' | 'station' | 'win' | 'scramble' | 'lost') => {
+    setOutcome(null)
+    setStationSeconds(0)
+    if (scene === 'booking') {
+      setBooking(null)
+      setPhase('booking')
+      return
+    }
+    setBooking(completedBooking())
+    if (scene === 'pass') {
+      setPhase('pass')
+    } else if (scene === 'station') {
+      setPhase('station')
+    } else {
+      setOutcome(scene === 'win' ? FULL_OUTCOME : scene === 'scramble' ? PARTIAL_OUTCOME : LOST_OUTCOME)
+      setStationSeconds(scene === 'win' ? 26 : scene === 'scramble' ? 31 : 29)
+      setPhase('result')
+    }
+  }
+
+  return (
+    <div className="app" data-phase={phase}>
+      <button
+        type="button"
+        className={`mute-button ${muted ? 'is-muted' : ''}`}
+        aria-pressed={muted}
+        aria-label={muted ? 'Turn sound on' : 'Mute sound'}
+        onClick={() => setMuted((value) => !value)}
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+          <path
+            d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z"
+            fill="currentColor"
+          />
+          {muted ? (
+            <path
+              d="M16 9l5 6M21 9l-5 6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+          ) : (
+            <>
+              <path
+                d="M15.5 8.6a5 5 0 010 6.8"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              />
+              <path
+                d="M18.2 6.3a8.4 8.4 0 010 11.4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                opacity=".65"
+              />
+            </>
+          )}
+        </svg>
+        <span>{muted ? 'Sound off' : 'Sound on'}</span>
+      </button>
+
+      {phase === 'title' && (
+        <TitleScreen
+          onStart={startGame}
+          debug={
+            boot.debug
+              ? {
+                  onBooking: () => debugStart('booking'),
+                  onPass: () => debugStart('pass'),
+                  onStation: () => debugStart('station'),
+                  onWin: () => debugStart('win'),
+                  onScramble: () => debugStart('scramble'),
+                  onLost: () => debugStart('lost'),
+                }
+              : undefined
+          }
+        />
+      )}
+
+      {phase === 'booking' && (
+        <BookingScreen
+          onComplete={(state) => {
+            setBooking(state)
+            setPhase('pass')
+          }}
+          onFail={(state) => {
+            setBooking(state)
+            setOutcome(null)
+            setPhase('result')
+          }}
+        />
+      )}
+
+      {phase === 'pass' && booking && (
+        <PassScreen booking={booking} onContinue={() => setPhase('station')} />
+      )}
+
+      {phase === 'station' && (
+        <StationScreen
+          onBoard={(result, elapsed) => {
+            setOutcome(result)
+            setStationSeconds(elapsed)
+            setPhase('result')
+          }}
+          onMissed={(elapsed) => {
+            setOutcome({
+              kind: 'fail',
+              title: 'Missed departure',
+              message:
+                'The 23:59 departure of 12728 from PF 1 rolled out while you were still on the junction.',
+              points: 0,
+            })
+            setStationSeconds(elapsed)
+            setPhase('result')
+          }}
+        />
+      )}
+
+      {phase === 'result' && booking && (
+        <ResultScreen
+          booking={booking}
+          outcome={outcome}
+          stationSeconds={stationSeconds}
+          onRetry={retryFromBookingFailure}
+          onHome={goHome}
+        />
+      )}
+    </div>
+  )
+}
