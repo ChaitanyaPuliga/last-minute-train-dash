@@ -22,21 +22,23 @@ finishes with a Confirmed Pass: **1452 / 1566 — Tatkal Legend**.
 
 - **Act 1 — Tatkal Nightmare** (the hostile booking portal): seats disappear while you read, trap
   berths hide behind a green "Available", CAPTCHA characters look alike, insurance quietly re-adds
-  itself, the payment freezes at 99%, and four SMS bubbles compete for your one real OTP.
-- **Act 2 — Junction Deduction** (the calm station): your booking succeeds but the junction is
-  chaos. Trains swap platforms, a decoy shares the same name and coach order, one board has no name
-  plate, and a noisy PA announcement tries to send you to the wrong platform. Read the number,
-  direction and coach order, listen for the real PA update, then walk to the right door.
+  itself, extra charges reappear at payment, the payment freezes at 99%, and four SMS bubbles
+  compete for your one real OTP.
+- **Act 2 — Junction Deduction** (the calmer station): your booking succeeds but the junction is
+  chaos. Five platforms, look-alike trains, missing name boards, a noisy PA, and a real platform
+  swap force you to cross-check train number, direction, coach order and the latest announcement
+  before boarding coach `S4`.
 
 ## How to play
 
 1. **Beat the booking portal.** Pick a confirmed berth in coach `S4` (look for the berth label, not
-   just the green), solve the CAPTCHA, dodge the pre-ticked insurance, keep the forced extras
-   unchecked, and read the bank SMS for the real sender, purpose and amount before the OTP timer
-   runs out. Every deliberate input keeps the session alive; sitting still for 18 seconds expires it.
-2. **Cross the junction.** Use the stairs at either end of the platform to switch platforms. Watch
-   the PA ticker and platform boards — the `12728 Godavari Exp` to `VISAKHAPATNAM` starts on PF 3 and
-   is rescheduled to PF 1 at 00:09. Board **coach S4** of the right train before the 50 second
+   just the green), solve the CAPTCHA, dodge the pre-ticked insurance, uncheck every re-added
+   extra, choose a payment method, and read the bank SMS for the real sender, purpose and amount
+   before the OTP timer runs out. Every deliberate input keeps the session alive; sitting still
+   for 18 seconds expires it.
+2. **Cross the junction.** Use the stairs at either end of the platform to switch between five
+   platforms. Watch the PA ticker and platform boards — `12728 Godavari Exp` to `VISAKHAPATNAM`
+   starts on PF 5 and is rescheduled to PF 1. Board **coach S4** of the right train before the
    departure timer hits zero.
 
 | Scene | Controls |
@@ -48,6 +50,15 @@ finishes with a Confirmed Pass: **1452 / 1566 — Tatkal Legend**.
 Screen-reader labels, `aria-live` PA announcements, keyboard operation, visible focus, a sound
 mute that persists across runs, and `prefers-reduced-motion` support are included.
 
+### Run setup
+
+Before starting, choose:
+
+- **Difficulty**: `easy`, `normal`, `hard`, or `legend` (changes seat-drop speed, trap count,
+  CAPTCHA penalty, OTP time, station timer, and movement speed)
+- **Mode**: `story`, `endless`, `daily`, `practice`, `speedrun`, or `no-hints`
+- **Hints**: enables hint buttons in Act 1
+
 ### Scoring & outcomes
 
 - **Confirmed pass** (right train, right coach `S4`, right direction): `650` + station speed bonus
@@ -56,6 +67,7 @@ mute that persists across runs, and `prefers-reduced-motion` support are include
 - **Lost in transit** (wrong train or opposite-direction look-alike): `0`, ride to the wrong city.
 - **Booking failures**: waitlist (`0` seats left), expired session (18 s idle), expired OTP. You
   can retry instantly.
+- **Achievements, local leaderboard, and run analytics** are saved in the browser.
 
 ![Junction deduction on desktop](docs/screenshots/station-desktop.png)
 
@@ -63,13 +75,12 @@ mute that persists across runs, and `prefers-reduced-motion` support are include
 
 - The booking state machine is pure and deterministic (`src/game/booking.ts`, seeded RNG): seat
   drops, trap berths, CAPTCHA codes, fare changes and OTP codes are all state you can inspect and
-  cross-check in the UI. The CAPTCHA uses confusable glyphs (`0O1lI5S8B2Zgq`) on purpose.
+  cross-check in the UI. The CAPTCHA uses confusable glyphs (`0O1l5S8B2Zgq`) on purpose.
 - The station simulation is pure too (`src/game/station.ts`). PA updates mutate the *same* train
   records the renderer and boarding check read, and `boardTrain()` verifies the actual door you are
   standing at. A wrong platform, wrong train, wrong direction or wrong coach produces a specific,
   explained outcome.
-- Each act is a self-contained React screen; screens outside the game only exist behind
-  `?debug=1`.
+- Each act is a self-contained React screen; debug scenes only exist behind `?debug=1`.
 
 ## Tech
 
@@ -85,7 +96,7 @@ mute that persists across runs, and `prefers-reduced-motion` support are include
 
 ```
 src/
-  App.tsx                 phase orchestration, mute persistence, debug scenes
+  App.tsx                 phase orchestration, mute persistence, debug scenes, run finalization
   screens/                Title, Booking, Pass, Station, Result
   game/
     booking.ts            pure booking reducer + seeded RNG + scoring
@@ -93,6 +104,9 @@ src/
     scoring.ts            final score + rank
     renderStation.ts      Canvas junction renderer
     audio.ts              Web Audio synthesized SFX
+    config.ts             difficulty, mode and run configuration
+    achievements.ts       achievement definitions and evaluation
+    leaderboard.ts        local browser leaderboard
   index.css               full visual system, responsive + reduced-motion rules
 docs/
   DEVPOST.md              two-sentence Devpost blurb, demo shot list, submission checklist
@@ -107,7 +121,7 @@ demo/
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 30 Vitest checks across booking, station and scoring
+npm test           # Vitest checks across booking, station and scoring
 npm run typecheck  # tsc -b (strict)
 npm run lint       # oxlint
 npm run build      # emits the single-file dist/index.html
